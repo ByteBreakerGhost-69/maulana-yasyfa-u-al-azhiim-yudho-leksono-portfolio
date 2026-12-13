@@ -129,6 +129,8 @@ export const audio = {
       case 'dawn': [523, 659, 784, 1047, 1319].forEach((f, i) => o(f, 0.14, i * 0.11, { duty: 0.25, vol: 0.065 })); break;
       case 'meow': o(720, 0.16, 0, { duty: 0.25, to: 980 }); o(980, 0.2, 0.15, { duty: 0.25, to: 520 }); break;
       case 'splash': o(520, 0.14, 0, { to: 160 }); o(300, 0.1, 0.1, { to: 640, vol: 0.05 }); break;
+      case 'door': o(330, 0.07, 0, { duty: 0.25 }); o(440, 0.07, 0.07, { duty: 0.25 }); o(660, 0.1, 0.14, { duty: 0.25 }); break;
+      case 'step': o(240, 0.03, 0, { vol: 0.05 }); o(300, 0.03, 0.09, { vol: 0.05 }); break;
       case 'rustle': [1568, 1760, 2093].forEach((f, i) => o(f, 0.04, i * 0.05, { vol: 0.04 })); break;
       default: o(700, 0.05);
     }

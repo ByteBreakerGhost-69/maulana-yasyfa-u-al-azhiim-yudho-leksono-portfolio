@@ -1,15 +1,17 @@
 # Pixel Town Portfolio
 
-A 2D, 16-bit pixel-art portfolio for **Maulana Yasyfa'u Al Azhiim Yudho Leksono**. Every section is a building in a small town; every sprite and scene is drawn with code, so there are no image assets to maintain.
+A walkable pixel-art seaside town that is also the portfolio of **Maulana Yasyfa'u Al Azhiim Yudho Leksono**, creative developer & AI solutions builder. Walk the promenade with Byte the helper bot and step inside six buildings: Maulana's Cottage (profile), Skill Observatory, Project Workshop, Milestone Lighthouse (awards), Learning Library (journey) and Signal Post Office (contact). Every sprite and scene is drawn with code, so there are no image assets to maintain.
+
+Controls: tap a building, swipe, the ◀ ▶ buttons or ← → keys to walk; Enter or the ENTER button to go inside; the dock at the bottom jumps straight to any building. Each interior has its own link (`#profile`, `#skills`, `#projects`, `#awards`, `#journey`, `#contact`; the old `#house`, `#tower`… links still work).
 
 Languages: Indonesian, English, Mandarin (switch in the top bar). Sound is **off by default**.
 
 ## Two worlds
 
-- **Morning** and **Night** are full scene changes, not a filter: sunset, sun and moon, stars, aurora, window-by-window lights, neon signs, sky lanterns, fireflies and canal reflections.
+- **Morning** and **Night** are two separately painted worlds with their own palettes. Switching plays a sunset (or sunrise): the town dissolves through an ordered pixel dither, the sun sets as the moon rises, and windows light up one by one. Night adds lamp light pools, a lighthouse beam, neon, fireflies, a moon path on the sea and shooting stars.
 - The first visit follows the visitor's clock (18:00–06:00 is night). The choice is then remembered.
 - Switch with the top-bar button, by tapping the sun or moon in the town, or with `time night` / `time day` in the terminal.
-- Small secrets: tap the cat, the trees or the water.
+- Small secrets: tap the cat, the sea, Byte or the walker; the library clock shows your real time.
 
 ## Run it
 
@@ -53,29 +55,28 @@ Each skill has a `level`: `used`, `learning` or `exploring`. These were set from
 ## Files
 
 ```
-index.html          page structure
-css/style.css       all styling, with morning and night palettes
-js/app.js           rendering, language, dialogs, events, scene loop
-js/art.js           pixel primitives and the time-of-day colour system
-js/sky.js           sky, stars, sun and moon, clouds, hills
-js/town.js          the hero town and canal
-js/vista.js         the district scene above each section
-js/buildings.js     the seven buildings
-js/props.js         trees, lamps, plants, creatures
-js/daytime.js       sunset/sunrise clock, petals and fireflies
-js/pixel.js         icon palette and sprites
-js/audio.js         chiptune music (day and night) and sound effects
-js/terminal.js      the contact terminal
-js/easter.js        hidden easter egg
-data/*.json         all content
-assets/             favicon, social preview, fonts
+index.html             page shell: HUD, stage, dock, room and detail dialogs
+css/style.css          all styling, with morning and night UI palettes
+js/app.js              content, language, routing, rooms, dialogs, events, loop
+js/world/world.js      camera, walking, day/night dissolve, animated details
+js/world/layers.js     far sea, hillside and promenade layers (painted once per world)
+js/world/buildings.js  the seven places along the street
+js/world/actors.js     walker, Byte, cat, clouds, stars, birds, fireflies, smoke
+js/world/interior.js   the painted interior at the top of each room
+js/world/palette.js    morning and night palettes, sky ramps
+js/world/gfx.js        pixel primitives, 3x5 sign font, dither masks
+js/pixel.js            16x16 icon sprites
+js/audio.js            chiptune music and sound effects
+js/terminal.js         the contact terminal
+js/easter.js           hidden easter egg
+data/*.json            all content
 ```
 
 ## Accessibility and performance
 
 - Works with keyboard only; dialogs use the native `<dialog>` element (focus trap, Esc to close).
-- Respects `prefers-reduced-motion` (no animation loop, instant day/night change, no particles, instant text).
-- Animated canvases pause when off screen. Layout is responsive; on narrow screens the town stacks into a hillside, so there is no sideways scrolling.
+- Respects `prefers-reduced-motion` (no animation loop, instant walking and day/night change, no particles, instant text).
+- The world is drawn at low resolution and scaled by whole pixels; it pauses when the tab is hidden and while a full-screen room covers it on phones. Phones get their own layout: one building per screen, a thumb dock and full-screen rooms.
 - No external requests: fonts are bundled.
 
 ## Credits

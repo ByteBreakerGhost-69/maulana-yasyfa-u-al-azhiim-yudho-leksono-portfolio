@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maulana · Pixel Town Portfolio</title>
-  <meta name="description" content="Portfolio of Maulana Yasyfa'u Al Azhiim Yudho Leksono: AI-native software developer, Web3 developer and independent technology learner. Explore it as a pixel-art town.">
-  <meta name="theme-color" content="#57aaea">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Maulana · Pixel Town</title>
+  <meta name="description" content="Maulana Yasyfa'u Al Azhiim Yudho Leksono: creative developer and AI solutions builder. Walk through a pixel-art seaside town to explore his profile, skills, projects, milestones and journey.">
+  <meta name="theme-color" content="#3d9ce8">
   <script>
     /* pick morning or night before the first paint */
     (function () {
@@ -13,11 +13,11 @@
       try { t = localStorage.getItem('pt-time'); } catch (e) {}
       if (t !== 'night' && t !== 'morning') { var h = new Date().getHours(); t = h >= 18 || h < 6 ? 'night' : 'morning'; }
       document.documentElement.dataset.time = t;
-      if (t === 'night') document.querySelector('meta[name="theme-color"]').content = '#0f1642';
+      if (t === 'night') document.querySelector('meta[name="theme-color"]').content = '#05071a';
     })();
   </script>
-  <meta property="og:title" content="Maulana · Pixel Town Portfolio">
-  <meta property="og:description" content="Learn deeply. Build boldly. Create with purpose. A 2D pixel-art portfolio.">
+  <meta property="og:title" content="Maulana · Pixel Town">
+  <meta property="og:description" content="Creative developer & AI solutions builder. Learn deeply. Build boldly. Create with purpose.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/og.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -26,145 +26,95 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <a class="skip" href="#dock" data-i18n="skip">Skip to the town map</a>
 
-  <header class="topbar">
-    <div class="topbar-row">
-      <a class="brand" href="#gate" id="brand" aria-label="Maulana, home">
-        <canvas class="spr s2" data-sprite="star" aria-hidden="true"></canvas>
-        <span class="brand-text">MAULANA</span>
-      </a>
-      <div class="settings">
-        <button type="button" id="time" class="time-toggle" aria-pressed="false">
-          <canvas class="spr s1" id="time-ico" data-sprite="sun" aria-hidden="true"></canvas>
-          <span class="time-txt" id="time-txt">MORNING</span>
-        </button>
-        <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
-          <button type="button" data-lang="id" aria-pressed="false" lang="id" title="Bahasa Indonesia">ID</button>
-          <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
-          <button type="button" data-lang="zh" aria-pressed="false" lang="zh" title="中文">中文</button>
-        </div>
-        <button type="button" id="sound" class="sound" aria-pressed="false">
-          <span class="sound-ico" aria-hidden="true"></span>
-          <span class="sound-txt" id="sound-txt">SOUND OFF</span>
-        </button>
-      </div>
+  <!-- title card while the world is painted -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-card">
+      <p class="loader-logo"><span>PIXEL</span><span>TOWN</span></p>
+      <div class="loader-bar" aria-hidden="true"><i id="loader-fill"></i></div>
+      <p class="loader-txt" id="loader-txt">LOADING…</p>
     </div>
-    <nav class="map" aria-label="Town map" data-i18n-attr="aria-label:nav.label">
-      <a href="#gate" data-nav="gate"><canvas class="spr s1" data-sprite="star" aria-hidden="true"></canvas><span data-i18n="nav.gate">Start</span></a>
-      <a href="#house" data-nav="house"><canvas class="spr s1" data-sprite="cap" aria-hidden="true"></canvas><span data-i18n="nav.house">Profile</span></a>
-      <a href="#tower" data-nav="tower"><canvas class="spr s1" data-sprite="gem" aria-hidden="true"></canvas><span data-i18n="nav.tower">Skills</span></a>
-      <a href="#lab" data-nav="lab"><canvas class="spr s1" data-sprite="code" aria-hidden="true"></canvas><span data-i18n="nav.lab">Projects</span></a>
-      <a href="#hall" data-nav="hall"><canvas class="spr s1" data-sprite="trophy" aria-hidden="true"></canvas><span data-i18n="nav.hall">Awards</span></a>
-      <a href="#library" data-nav="library"><canvas class="spr s1" data-sprite="book" aria-hidden="true"></canvas><span data-i18n="nav.library">Journey</span></a>
-      <a href="#post" data-nav="post"><canvas class="spr s1" data-sprite="mail" aria-hidden="true"></canvas><span data-i18n="nav.post">Contact</span></a>
-    </nav>
+  </div>
+
+  <header class="hud">
+    <a class="brand" href="#" id="brand" aria-label="Maulana, town square">
+      <canvas class="spr s2" data-sprite="star" aria-hidden="true"></canvas>
+      <span class="brand-text">MAULANA</span>
+    </a>
+    <div class="hud-ctrl">
+      <button type="button" id="time" class="chip-btn time-btn" aria-pressed="false">
+        <canvas class="spr s1" id="time-ico" data-sprite="sun" aria-hidden="true"></canvas>
+        <span id="time-txt">MORNING</span>
+      </button>
+      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+        <button type="button" data-lang="id" aria-pressed="false" lang="id" title="Bahasa Indonesia">ID</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false" lang="zh" title="中文">中文</button>
+      </div>
+      <button type="button" id="sound" class="chip-btn sound-btn" aria-pressed="false">
+        <span class="sound-ico" aria-hidden="true"></span>
+        <span id="sound-txt" class="sound-txt">SOUND OFF</span>
+      </button>
+    </div>
   </header>
 
-  <main id="main">
-    <!-- 01 GATE / START SCREEN -->
-    <section id="gate" class="gate" aria-labelledby="gate-title">
-      <div class="gate-inner">
-        <p class="eyebrow" data-i18n="gate.eyebrow">WELCOME TO PIXEL TOWN</p>
-        <h1 id="gate-title" class="logo">
-          <span class="logo-main">MAULANA</span>
-          <small class="logo-sub" id="logo-sub"></small>
-        </h1>
-        <p class="classes" id="classes"></p>
-        <p class="motto" id="motto"></p>
-        <button type="button" class="btn btn-big blink-btn" id="start" data-i18n="gate.start">PRESS START</button>
-        <p class="hint" data-i18n="gate.hint">Click a building to visit it, or use the town map above.</p>
+  <main id="main" class="stage">
+    <canvas id="world" aria-hidden="true"></canvas>
+
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero-name">MAULANA <small id="hero-full"></small></h1>
+      <p class="hero-role" id="hero-role"></p>
+      <p class="hero-classes" id="hero-classes"></p>
+      <div class="hero-cta">
+        <button type="button" class="btn btn-primary" id="explore"><span data-i18n="hero.explore">Explore the town</span> ▶</button>
+        <button type="button" class="btn btn-ghost" data-go="contact" data-enter="1"><span data-i18n="hero.contact">Say hello</span></button>
       </div>
-      <canvas id="town" width="400" height="260" aria-hidden="true"></canvas>
-      <div id="town-area" aria-hidden="true"></div>
-      <div class="town-links" id="town-links"></div>
+      <p class="hero-hint" id="hero-hint" data-i18n="hero.hint"></p>
     </section>
 
-    <!-- 02 HOUSE / CHARACTER PROFILE -->
-    <section id="house" class="room theme-orange" aria-labelledby="house-title">
-      <canvas class="vista" data-building="house" width="300" height="112" aria-hidden="true"></canvas>
-      <div class="room-head">
-        <div class="room-sign">
-          <p class="eyebrow" data-i18n="house.eyebrow">BUILDING 02</p>
-          <h2 id="house-title" class="h2" data-i18n="house.title">Character House</h2>
-          <p class="lead" data-i18n="house.lead"></p>
+    <section class="spot" id="spot" aria-live="polite" hidden>
+      <div class="spot-card">
+        <canvas class="spr s3 spot-ico" id="spot-ico" data-sprite="cap" aria-hidden="true"></canvas>
+        <div class="spot-txt">
+          <p class="spot-kicker" id="spot-kicker"></p>
+          <h2 class="spot-name" id="spot-name"></h2>
+          <p class="spot-lead" id="spot-lead"></p>
         </div>
+        <button type="button" class="btn btn-primary spot-enter" id="spot-enter"><span data-i18n="spot.enter">Enter</span> ▲</button>
       </div>
-      <div class="room-body" id="house-body"></div>
     </section>
 
-    <!-- 03 TOWER / SKILL TREE -->
-    <section id="tower" class="room theme-teal" aria-labelledby="tower-title">
-      <canvas class="vista" data-building="tower" width="300" height="112" aria-hidden="true"></canvas>
-      <div class="room-head">
-        <div class="room-sign">
-          <p class="eyebrow" data-i18n="tower.eyebrow">BUILDING 03</p>
-          <h2 id="tower-title" class="h2" data-i18n="tower.title">Skill Tower</h2>
-          <p class="lead" data-i18n="tower.lead"></p>
-        </div>
-      </div>
-      <div class="room-body" id="tower-body"></div>
-    </section>
-
-    <!-- 04 LAB / PROJECT ROOMS -->
-    <section id="lab" class="room theme-green" aria-labelledby="lab-title">
-      <canvas class="vista" data-building="lab" width="300" height="112" aria-hidden="true"></canvas>
-      <div class="room-head">
-        <div class="room-sign">
-          <p class="eyebrow" data-i18n="lab.eyebrow">BUILDING 04</p>
-          <h2 id="lab-title" class="h2" data-i18n="lab.title">Project Laboratory</h2>
-          <p class="lead" data-i18n="lab.lead"></p>
-        </div>
-      </div>
-      <div class="room-body" id="lab-body"></div>
-    </section>
-
-    <!-- 05 HALL / ACHIEVEMENTS -->
-    <section id="hall" class="room theme-gold" aria-labelledby="hall-title">
-      <canvas class="vista" data-building="hall" width="300" height="112" aria-hidden="true"></canvas>
-      <div class="room-head">
-        <div class="room-sign">
-          <p class="eyebrow" data-i18n="hall.eyebrow">BUILDING 05</p>
-          <h2 id="hall-title" class="h2" data-i18n="hall.title">Hall of Fame</h2>
-          <p class="lead" data-i18n="hall.lead"></p>
-        </div>
-      </div>
-      <div class="room-body" id="hall-body"></div>
-    </section>
-
-    <!-- 06 LIBRARY / JOURNEY -->
-    <section id="library" class="room theme-purple" aria-labelledby="library-title">
-      <canvas class="vista" data-building="library" width="300" height="112" aria-hidden="true"></canvas>
-      <div class="room-head">
-        <div class="room-sign">
-          <p class="eyebrow" data-i18n="library.eyebrow">BUILDING 06</p>
-          <h2 id="library-title" class="h2" data-i18n="library.title">Learning Library</h2>
-          <p class="lead" data-i18n="library.lead"></p>
-        </div>
-      </div>
-      <div class="room-body" id="library-body"></div>
-    </section>
-
-    <!-- 07 POST / CONTACT TERMINAL -->
-    <section id="post" class="room theme-red" aria-labelledby="post-title">
-      <canvas class="vista" data-building="post" width="300" height="112" aria-hidden="true"></canvas>
-      <div class="room-head">
-        <div class="room-sign">
-          <p class="eyebrow" data-i18n="post.eyebrow">BUILDING 07</p>
-          <h2 id="post-title" class="h2" data-i18n="post.title">Contact Terminal</h2>
-          <p class="lead" data-i18n="post.lead"></p>
-        </div>
-      </div>
-      <div class="room-body" id="post-body"></div>
-    </section>
+    <button type="button" class="arrow arrow-prev" id="prev" data-i18n-attr="aria-label:nav.prev;title:nav.prev">◀</button>
+    <button type="button" class="arrow arrow-next" id="next" data-i18n-attr="aria-label:nav.next;title:nav.next">▶</button>
+    <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+    <p class="keys" aria-hidden="true" data-i18n="keys.hint"></p>
   </main>
 
-  <footer class="footer">
-    <p class="footer-motto" id="footer-motto"></p>
-    <p data-i18n="footer.text">Drawn with code, one pixel at a time.</p>
-    <p class="footer-note" data-i18n="footer.note"></p>
-  </footer>
+  <nav class="dock" id="dock" aria-label="Town map" data-i18n-attr="aria-label:nav.label"></nav>
 
+  <!-- building interiors -->
+  <dialog id="room" class="room" aria-labelledby="room-title">
+    <div class="room-frame" id="room-frame">
+      <header class="room-head">
+        <canvas class="room-scene" id="room-scene" aria-hidden="true"></canvas>
+        <div class="room-sign">
+          <p class="eyebrow" id="room-kicker"></p>
+          <h2 id="room-title" class="room-title"></h2>
+          <p class="room-lead" id="room-lead"></p>
+        </div>
+        <button type="button" class="x" id="room-x" data-i18n-attr="aria-label:room.leave;title:room.leave">✕</button>
+      </header>
+      <div class="room-body" id="room-body" tabindex="-1"></div>
+      <footer class="room-foot">
+        <button type="button" class="btn btn-ghost btn-small" id="room-prev"></button>
+        <button type="button" class="btn btn-small" id="room-out"><span data-i18n="room.leave">Back outside</span></button>
+        <button type="button" class="btn btn-ghost btn-small" id="room-next"></button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- detail window for a project or a skill -->
   <dialog id="dlg" class="rpg" aria-labelledby="dlg-title">
     <div class="rpg-box" id="dlg-box">
       <header class="rpg-head">
@@ -180,11 +130,16 @@
     </div>
   </dialog>
 
-  <canvas id="ambient" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <noscript><p class="noscript">This pixel town needs JavaScript. / Kota pixel ini membutuhkan JavaScript.</p></noscript>
+  <noscript>
+    <div class="noscript">
+      <h1>Maulana Yasyfa'u Al Azhiim Yudho Leksono</h1>
+      <p>Creative developer &amp; AI solutions builder. This pixel town needs JavaScript. / Kota pixel ini membutuhkan JavaScript.</p>
+      <p><a href="https://github.com/ByteBreakerGhost-69">GitHub</a> · <a href="mailto:yasyfinance.9@gmail.com">yasyfinance.9@gmail.com</a></p>
+    </div>
+  </noscript>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
