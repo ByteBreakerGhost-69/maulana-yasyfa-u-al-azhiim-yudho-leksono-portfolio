@@ -19,7 +19,9 @@ const LEAD = [
 const CHORDS = [['C', 'E', 'G'], ['A', 'C', 'E'], ['F', 'A', 'C'], ['G', 'B', 'D']];
 const BASS_ROOT = ['C2', 'A1', 'F2', 'G2'];
 const BASS_FIFTH = ['G2', 'E2', 'C3', 'D3'];
-const BPM = 128;
+const DAY_BPM = 128, NIGHT_BPM = 84;
+let night = false;
+const stepLength = () => 60 / (night ? NIGHT_BPM : DAY_BPM) / 4;
 
 let ctx = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null;
 let timer = null, step = 0, nextTime = 0, playing = false;
@@ -67,9 +69,17 @@ function hat(t0, vol = 0.03) {
 }
 
 function scheduleStep(s, t0) {
-  const stepDur = 60 / BPM / 4;
+  const stepDur = stepLength();
   const bar = Math.floor(s / 16) % 8, i = s % 16, chord = bar % 4;
   const lead = LEAD[bar][i];
+  if (night) {
+    /* the same tune as a slow lullaby, with crickets */
+    if (lead && i % 4 === 0) tone({ f: freq(lead), t0, dur: stepDur * 4.5, type: 'triangle', vol: 0.085 });
+    if (i % 4 === 2) tone({ f: freq(CHORDS[chord][((i - 2) / 4) % 3] + '4'), t0, dur: stepDur * 3, type: 'sine', vol: 0.05 });
+    if (i === 0) tone({ f: freq(BASS_ROOT[chord]), t0, dur: stepDur * 14, type: 'triangle', vol: 0.13 });
+    if (bar % 2 === 1 && (i === 10 || i === 11 || i === 12)) tone({ f: 4300, t0, dur: 0.035, type: 'sine', vol: 0.012 });
+    return;
+  }
   if (lead) tone({ f: freq(lead), t0, dur: stepDur * 1.7, duty: 0.25, vol: 0.075 });
   if (i % 2 === 0) {
     const ch = CHORDS[chord], note = ch[(i / 2) % 3];
@@ -80,12 +90,12 @@ function scheduleStep(s, t0) {
   if (i % 2 === 1) hat(t0, i % 4 === 3 ? 0.035 : 0.02);
 }
 function scheduler() {
-  const stepDur = 60 / BPM / 4;
-  while (nextTime < ctx.currentTime + 0.18) { scheduleStep(step, nextTime); nextTime += stepDur; step = (step + 1) % (16 * 8); }
+  while (nextTime < ctx.currentTime + 0.18) { scheduleStep(step, nextTime); nextTime += stepLength(); step = (step + 1) % (16 * 8); }
 }
 
 export const audio = {
   enabled: false,
+  setNight(v) { night = !!v; },
   supported: !!(window.AudioContext || window.webkitAudioContext),
   async enable() {
     if (!ensure()) return false;
@@ -115,6 +125,11 @@ export const audio = {
       case 'start': [392, 523, 659, 784, 1047, 1319].forEach((f, i) => o(f, 0.09, i * 0.07)); break;
       case 'error': o(180, 0.14, 0, { duty: 0.25, to: 90 }); break;
       case 'secret': [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => o(f, 0.11, i * 0.085)); break;
+      case 'dusk': [1047, 784, 659, 523, 392].forEach((f, i) => o(f, 0.22, i * 0.16, { duty: 0.25, vol: 0.055 })); break;
+      case 'dawn': [523, 659, 784, 1047, 1319].forEach((f, i) => o(f, 0.14, i * 0.11, { duty: 0.25, vol: 0.065 })); break;
+      case 'meow': o(720, 0.16, 0, { duty: 0.25, to: 980 }); o(980, 0.2, 0.15, { duty: 0.25, to: 520 }); break;
+      case 'splash': o(520, 0.14, 0, { to: 160 }); o(300, 0.1, 0.1, { to: 640, vol: 0.05 }); break;
+      case 'rustle': [1568, 1760, 2093].forEach((f, i) => o(f, 0.04, i * 0.05, { vol: 0.04 })); break;
       default: o(700, 0.05);
     }
   }

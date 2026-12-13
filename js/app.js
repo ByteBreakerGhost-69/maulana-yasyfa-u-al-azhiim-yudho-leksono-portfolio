@@ -1,4 +1,8 @@
-import { paintSprites, drawTown, drawPortrait, TOWN, BUILDING_ORDER } from './pixel.js';
+import { paintSprites } from './pixel.js';
+import { BUILDING_ORDER } from './buildings.js';
+import { createTown, townHeight } from './town.js';
+import { createVista } from './vista.js';
+import { createClock, createAmbient } from './daytime.js';
 import { audio } from './audio.js';
 import { mountTerminal } from './terminal.js';
 import { initEasterEgg, fireworks } from './easter.js';
@@ -9,7 +13,7 @@ const LANGS = ['id', 'en', 'zh'];
 const CAT_ICON = { security: 'shield', ai: 'robot', web3: 'block', ml: 'neuron', research: 'code', creative: 'rocket' };
 const LEVELS = ['used', 'learning', 'exploring'];
 
-const state = { lang: DEFAULT_LANG, i18n: {}, profile: null, projects: [], skills: null, skillView: 'tree', skillLevel: null, invCat: 'all', projectCat: 'all', dlg: null, hover: -1 };
+const state = { lang: DEFAULT_LANG, i18n: {}, profile: null, projects: [], skills: null, skillView: 'tree', skillLevel: null, invCat: 'all', projectCat: 'all', dlg: null, hover: -1, time: document.documentElement.dataset.time === 'night' ? 'night' : 'morning' };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -36,8 +40,10 @@ async function boot() {
     return;
   }
   state.lang = pickLang();
+  audio.setNight(state.time === 'night');
   bind();
   renderAll();
+  initScenes();
   initObservers();
   initEasterEgg(unlockEgg);
 }
@@ -58,7 +64,7 @@ function renderAll() {
   applyStatic();
   renderGate(); renderHouse(); renderTower(); renderLab(); renderHall(); renderLibrary(); renderPost();
   paintSprites();
-  registerCanvases();
+  queueLayout();
   if (state.dlg) reopenDialog();
 }
 
@@ -71,6 +77,7 @@ function applyStatic() {
   $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
   $('#footer-motto').textContent = L(state.profile.identity.philosophy);
   updateSoundButton();
+  updateTimeButton();
 }
 
 function renderGate() {
@@ -78,11 +85,7 @@ function renderGate() {
   $('#logo-sub').textContent = id.restOfName;
   $('#classes').innerHTML = id.classes.map((c) => `<span>${esc(L(c))}</span>`).join('<i aria-hidden="true">◆</i>');
   $('#motto').textContent = L(id.philosophy);
-  $('#town-links').innerHTML = BUILDING_ORDER.map((name, i) => {
-    const w = TOWN.widths[i], h = TOWN.heights[i];
-    const style = `left:${(((TOWN.xs[i] - w / 2) / TOWN.W) * 100).toFixed(2)}%;width:${((w / TOWN.W) * 100).toFixed(2)}%;top:${(((TOWN.GROUND - h) / TOWN.H) * 100).toFixed(2)}%;height:${((h / TOWN.H) * 100).toFixed(2)}%`;
-    return `<a class="town-link" href="#${name}" data-town="${i}" style="${style}"><span class="town-tag">${esc(t('nav.' + name))}</span></a>`;
-  }).join('');
+  $('#town-links').innerHTML = BUILDING_ORDER.map((name, i) => `<a class="town-link" href="#${name}" data-town="${i}"><span class="town-tag">${esc(t('nav.' + name))}</span></a>`).join('');
 }
 
 function renderHouse() {
@@ -268,7 +271,7 @@ function renderPost() {
         </form>
       </div>
     </div>`;
-  mountTerminal($('#term'), { t, L, state, sfx, setLang, setSound, openProject: (id) => openProject(id) });
+  mountTerminal($('#term'), { t, L, state, sfx, setLang, setSound, setTime, openProject: (id) => openProject(id) });
 }
 
 /* ---------- dialog ---------- */
@@ -396,6 +399,33 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => n.classList.remove('show'), 2600);
 }
 
+/* ---------- time of day ---------- */
+function setTime(mode) {
+  if (mode !== 'night' && mode !== 'morning') return;
+  if (mode === state.time) return;
+  state.time = mode;
+  const night = mode === 'night';
+  store.set('pt-time', mode);
+  document.documentElement.dataset.time = mode;
+  $('meta[name="theme-color"]').content = night ? '#0f1642' : '#57aaea';
+  clock.set(night, reduced);
+  audio.setNight(night);
+  sfx(night ? 'dusk' : 'dawn');
+  updateTimeButton();
+  toast(t(night ? 'time.toNight' : 'time.toMorning'));
+  if (reduced) drawNow();
+}
+function updateTimeButton() {
+  const b = $('#time');
+  const night = state.time === 'night';
+  b.setAttribute('aria-pressed', String(night));
+  b.setAttribute('aria-label', t(night ? 'time.goMorning' : 'time.goNight'));
+  b.title = t(night ? 'time.goMorning' : 'time.goNight');
+  $('#time-ico').dataset.sprite = night ? 'moon' : 'sun';
+  $('#time-txt').textContent = t(night ? 'time.night' : 'time.morning');
+  paintSprites(b);
+}
+
 /* ---------- events ---------- */
 function bind() {
   document.addEventListener('click', (e) => {
@@ -403,6 +433,7 @@ function bind() {
     let el;
     if ((el = q('[data-lang]'))) return setLang(el.dataset.lang);
     if (q('#sound')) return setSound(!audio.enabled);
+    if (q('#time')) return setTime(state.time === 'night' ? 'morning' : 'night');
     if (q('#start')) { sfx('start'); $('#house').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
     if ((el = q('[data-project]'))) { sfx('click'); return openProject(el.dataset.project); }
     if ((el = q('[data-skill]'))) { sfx('click'); return openSkill(el.dataset.skill); }
@@ -413,6 +444,7 @@ function bind() {
     if ((el = q('[data-cat-toggle]'))) { const open = el.getAttribute('aria-expanded') !== 'true'; el.setAttribute('aria-expanded', String(open)); $('#leaves-' + el.dataset.catToggle).hidden = !open; return sfx('click'); }
     if (q('[data-close]') || q('#dlg-x')) return dlg().close();
     if (e.target === dlg()) return dlg().close();
+    if (q('.gate') && !q('a, button')) return pokeTown(e);
     if (q('a[href^="#"], button')) sfx('click');
   });
   dlg().addEventListener('close', () => { clearInterval(twTimer); document.documentElement.classList.remove('lock'); state.dlg = null; sfx('close'); });
@@ -432,34 +464,105 @@ function bind() {
   document.addEventListener('focusout', (e) => { if (e.target.closest('.town-link')) setHover(-1); });
   const bar = $('.topbar');
   new ResizeObserver(() => document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px')).observe(bar);
-  /* let the title overlap the empty sky of the town canvas so the buildings show on the first screen */
-  const wrap = $('#town-wrap');
-  new ResizeObserver(() => document.documentElement.style.setProperty('--town-overlap', Math.round(wrap.offsetHeight * 0.3) + 'px')).observe(wrap);
 }
 function setHover(i) { if (state.hover !== i) { state.hover = i; if (reduced) drawNow(); else if (i >= 0) sfx('hover'); } }
 
-/* ---------- canvases & animation ---------- */
-const anims = [];
-let tick = 0, lastTick = 0;
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { const a = anims.find((x) => x.el === e.target); if (a) { a.visible = e.isIntersecting; if (a.visible) a.draw(tick); } });
-  document.documentElement.dataset.ready = '1';
-}, { rootMargin: '120px' });
+/* ---------- living scenes ---------- */
+const clock = createClock(state.time === 'night');
+const scenes = [];
+let town = null, townScene = null, ambient = null, scale = 3, layoutQueued = false, lastDraw = 0;
+const seconds = () => (reduced ? 12.4 : performance.now() / 1000);
 
-function registerCanvases() {
-  anims.splice(0).forEach((a) => io.unobserve(a.el));
-  const town = $('#town');
-  anims.push({ el: town, visible: false, draw: (t0) => drawTown(town.getContext('2d'), t0, state.hover) });
-  $$('canvas.bld').forEach((cv) => anims.push({ el: cv, visible: false, draw: (t0) => drawPortrait(cv.getContext('2d'), cv.dataset.building, t0) }));
-  anims.forEach((a) => { io.observe(a.el); a.draw(tick); });
+/* one art pixel is always a whole number of screen pixels, so nothing shimmers */
+function pickScale() {
+  const vw = document.documentElement.clientWidth, dpr = window.devicePixelRatio || 1;
+  const want = vw < 560 ? 2 : Math.min(Math.max(2, Math.floor(vw / 400)), Math.max(2, Math.floor(innerHeight / 270)));
+  return Math.max(1, Math.round(want * dpr)) / dpr;
 }
-function drawNow() { anims.forEach((a) => a.visible && a.draw(tick)); }
-if (!reduced) {
-  const loop = (now) => {
-    if (now - lastTick >= 110) { lastTick = now; tick++; for (const a of anims) if (a.visible) a.draw(tick); }
+const fit = (cv, w, h) => { cv.style.width = w * scale + 'px'; cv.style.height = h * scale + 'px'; };
+
+function layoutScenes() {
+  layoutQueued = false;
+  if (!town) return;
+  scale = pickScale();
+  const gate = $('#gate'), cv = $('#town');
+  const W = Math.ceil(gate.clientWidth / scale);
+  $('#town-area').style.height = Math.round(townHeight(W) * scale) + 'px';
+  const H = Math.ceil(gate.offsetHeight / scale);
+  town.layout(W, H, $('.gate-inner').offsetHeight / scale);
+  fit(cv, W, H);
+  $$('.town-link').forEach((a, i) => {
+    const p = town.places[i];
+    Object.assign(a.style, { left: (p.x - p.w / 2) * scale + 'px', top: (p.G + 4 - p.h) * scale + 'px', width: p.w * scale + 'px', height: p.h * scale + 'px' });
+  });
+  for (const s of scenes) {
+    if (!s.vista) continue;
+    const room = s.el.closest('.room');
+    const cssW = room.clientWidth, w = Math.ceil(cssW / scale), h = 112;
+    const anchor = cssW < 700 ? 52 : Math.round(Math.max(24, (cssW - 1100) / 2) / scale) + 92;
+    s.vista.layout(w, h, anchor);
+    fit(s.el, w, h);
+    s.el.style.marginLeft = '-' + getComputedStyle(room).paddingLeft;
+  }
+  ambient.resize(scale);
+  drawNow();
+}
+function queueLayout() { if (!layoutQueued) { layoutQueued = true; requestAnimationFrame(layoutScenes); } }
+
+function drawNow() {
+  const m = seconds();
+  for (const s of scenes) if (s.visible) s.draw(m);
+  if (ambient && !reduced) ambient.draw(m, clock.value);
+}
+
+function initScenes() {
+  town = createTown($('#town'));
+  townScene = { el: $('#town'), visible: true, draw: (m) => town.draw(m, state.hover) };
+  scenes.push(townScene);
+  $$('canvas.vista').forEach((el) => {
+    const vista = createVista(el, el.dataset.building);
+    scenes.push({ el, vista, visible: false, draw: (m) => vista.draw(m) });
+  });
+  ambient = createAmbient($('#ambient'));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { const s = scenes.find((x) => x.el === e.target); if (s) { s.visible = e.isIntersecting; if (s.visible) s.draw(seconds()); } });
+    document.documentElement.dataset.ready = '1';
+  }, { rootMargin: '80px' });
+  scenes.forEach((s) => io.observe(s.el));
+  new ResizeObserver(queueLayout).observe($('.gate-inner'));
+  addEventListener('resize', queueLayout);
+  document.fonts.ready.then(queueLayout);
+
+  const gate = $('#gate');
+  gate.addEventListener('pointermove', (e) => {
+    if (e.target.closest('a, button')) { gate.style.cursor = ''; return; }
+    gate.style.cursor = probeTown(e, true) ? 'pointer' : '';
+  });
+
+  if (!reduced) {
+    const loop = (now) => {
+      requestAnimationFrame(loop);
+      const changing = clock.update(now);
+      if (now - lastDraw < (changing ? 32 : 66)) return;
+      lastDraw = now;
+      drawNow();
+    };
     requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+  }
+}
+
+function probeTown(e, dry) {
+  if (!town || !town.places.length) return null;
+  const r = $('#town').getBoundingClientRect();
+  return town.hit((e.clientX - r.left) / scale, (e.clientY - r.top) / scale, seconds(), dry);
+}
+/* hidden touches: the sun or moon, the cat, the trees and the canal all answer a tap */
+function pokeTown(e) {
+  const type = probeTown(e, reduced);
+  if (type === 'sky') setTime(state.time === 'night' ? 'morning' : 'night');
+  else if (type === 'cat') sfx('meow');
+  else if (type === 'water') sfx('splash');
+  else if (type === 'tree') sfx('rustle');
 }
 
 function initObservers() {

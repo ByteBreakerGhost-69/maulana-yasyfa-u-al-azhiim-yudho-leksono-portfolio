@@ -16,9 +16,18 @@
   "sound.label": { "en": "Sound", "id": "Suara", "zh": "声音" },
   "sound.unsupported": { "en": "Your browser does not support Web Audio.", "id": "Browser kamu tidak mendukung Web Audio.", "zh": "你的浏览器不支持 Web Audio。" },
 
+  "time.morning": { "en": "MORNING", "id": "PAGI", "zh": "清晨" },
+  "time.night": { "en": "NIGHT", "id": "MALAM", "zh": "夜晚" },
+  "time.goNight": { "en": "Switch to Night World", "id": "Pindah ke Dunia Malam", "zh": "切换到夜晚世界" },
+  "time.goMorning": { "en": "Switch to Morning World", "id": "Pindah ke Dunia Pagi", "zh": "切换到清晨世界" },
+  "time.toNight": { "en": "Night falls over Pixel Town…", "id": "Malam turun di Kota Pixel…", "zh": "夜幕降临像素小镇……" },
+  "time.toMorning": { "en": "Good morning, Pixel Town!", "id": "Selamat pagi, Kota Pixel!", "zh": "早安，像素小镇！" },
+  "term.c.time": { "en": "change the time of day", "id": "ganti waktu siang atau malam", "zh": "切换白天或夜晚" },
+  "term.time.usage": { "en": "Usage: time <day|night>", "id": "Pemakaian: time <day|night>", "zh": "用法：time <day|night>" },
+
   "gate.eyebrow": { "en": "WELCOME TO PIXEL TOWN", "id": "SELAMAT DATANG DI KOTA PIXEL", "zh": "欢迎来到像素小镇" },
   "gate.start": { "en": "PRESS START", "id": "TEKAN MULAI", "zh": "按下开始" },
-  "gate.hint": { "en": "Click a building to visit it, or use the town map above.", "id": "Klik bangunan untuk mengunjunginya, atau pakai peta kota di atas.", "zh": "点击建筑即可参观，或使用上方的小镇地图。" },
+  "gate.hint": { "en": "Tap a building to visit it. Try the sun, the moon, the cat or the water too.", "id": "Ketuk bangunan untuk berkunjung. Coba juga matahari, bulan, kucing, atau airnya.", "zh": "点击建筑即可参观。也试试太阳、月亮、小猫和河水。" },
 
   "house.eyebrow": { "en": "BUILDING 02", "id": "BANGUNAN 02", "zh": "建筑 02" },
   "house.title": { "en": "Character House", "id": "Rumah Karakter", "zh": "角色小屋" },

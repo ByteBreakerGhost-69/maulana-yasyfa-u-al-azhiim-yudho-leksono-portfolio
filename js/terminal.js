@@ -28,9 +28,9 @@ export function mountTerminal(root, ctx) {
   const COMMANDS = {
     help() {
       line({ cls: 'tdim', text: t('term.help.title') });
-      for (const c of ['help', 'about', 'skills', 'projects', 'open', 'achievements', 'contact', 'philosophy', 'lang', 'sound', 'clear']) {
-        const label = c === 'open' ? 'open <n>' : c === 'lang' ? 'lang <id|en|zh>' : c === 'sound' ? 'sound <on|off>' : c;
-        line('  ', { cmd: c === 'open' ? 'projects' : c === 'lang' ? 'lang en' : c === 'sound' ? 'sound on' : c, text: label.padEnd(17) }, t('term.c.' + c));
+      for (const c of ['help', 'about', 'skills', 'projects', 'open', 'achievements', 'contact', 'philosophy', 'time', 'lang', 'sound', 'clear']) {
+        const label = c === 'open' ? 'open <n>' : c === 'lang' ? 'lang <id|en|zh>' : c === 'sound' ? 'sound <on|off>' : c === 'time' ? 'time <day|night>' : c;
+        line('  ', { cmd: c === 'open' ? 'projects' : c === 'lang' ? 'lang en' : c === 'sound' ? 'sound on' : c === 'time' ? (state.time === 'night' ? 'time day' : 'time night') : c, text: label.padEnd(17) }, t('term.c.' + c));
       }
     },
     about() {
@@ -79,6 +79,13 @@ export function mountTerminal(root, ctx) {
       const v = (args[0] || '').toLowerCase();
       if (v !== 'on' && v !== 'off') return line(t('term.sound.usage'));
       ctx.setSound(v === 'on');
+    },
+    time(args) {
+      const v = (args[0] || '').toLowerCase();
+      if (!['day', 'morning', 'night'].includes(v)) return line(t('term.time.usage'));
+      const mode = v === 'night' ? 'night' : 'morning';
+      line({ cls: 'tyellow', text: t(mode === 'night' ? 'time.toNight' : 'time.toMorning') });
+      ctx.setTime(mode);
     },
     clear() { screen.textContent = ''; },
     whoami() { COMMANDS.about(); },

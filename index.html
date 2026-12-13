@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Maulana · Pixel Town Portfolio</title>
   <meta name="description" content="Portfolio of Maulana Yasyfa'u Al Azhiim Yudho Leksono: AI-native software developer, Web3 developer and independent technology learner. Explore it as a pixel-art town.">
-  <meta name="theme-color" content="#ffd391">
+  <meta name="theme-color" content="#57aaea">
+  <script>
+    /* pick morning or night before the first paint */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('pt-time'); } catch (e) {}
+      if (t !== 'night' && t !== 'morning') { var h = new Date().getHours(); t = h >= 18 || h < 6 ? 'night' : 'morning'; }
+      document.documentElement.dataset.time = t;
+      if (t === 'night') document.querySelector('meta[name="theme-color"]').content = '#0f1642';
+    })();
+  </script>
   <meta property="og:title" content="Maulana · Pixel Town Portfolio">
   <meta property="og:description" content="Learn deeply. Build boldly. Create with purpose. A 2D pixel-art portfolio.">
   <meta property="og:type" content="website">
@@ -25,6 +35,10 @@
         <span class="brand-text">MAULANA</span>
       </a>
       <div class="settings">
+        <button type="button" id="time" class="time-toggle" aria-pressed="false">
+          <canvas class="spr s1" id="time-ico" data-sprite="sun" aria-hidden="true"></canvas>
+          <span class="time-txt" id="time-txt">MORNING</span>
+        </button>
         <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
           <button type="button" data-lang="id" aria-pressed="false" lang="id" title="Bahasa Indonesia">ID</button>
           <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
@@ -61,19 +75,16 @@
         <button type="button" class="btn btn-big blink-btn" id="start" data-i18n="gate.start">PRESS START</button>
         <p class="hint" data-i18n="gate.hint">Click a building to visit it, or use the town map above.</p>
       </div>
-      <div class="town-scroll" id="town-scroll" tabindex="-1">
-        <div class="town-wrap" id="town-wrap">
-          <canvas id="town" width="400" height="150" aria-hidden="true"></canvas>
-          <div class="town-links" id="town-links"></div>
-        </div>
-      </div>
+      <canvas id="town" width="400" height="260" aria-hidden="true"></canvas>
+      <div id="town-area" aria-hidden="true"></div>
+      <div class="town-links" id="town-links"></div>
     </section>
 
     <!-- 02 HOUSE / CHARACTER PROFILE -->
     <section id="house" class="room theme-orange" aria-labelledby="house-title">
+      <canvas class="vista" data-building="house" width="300" height="112" aria-hidden="true"></canvas>
       <div class="room-head">
-        <canvas class="bld" data-building="house" width="64" height="80" aria-hidden="true"></canvas>
-        <div>
+        <div class="room-sign">
           <p class="eyebrow" data-i18n="house.eyebrow">BUILDING 02</p>
           <h2 id="house-title" class="h2" data-i18n="house.title">Character House</h2>
           <p class="lead" data-i18n="house.lead"></p>
@@ -84,9 +95,9 @@
 
     <!-- 03 TOWER / SKILL TREE -->
     <section id="tower" class="room theme-teal" aria-labelledby="tower-title">
+      <canvas class="vista" data-building="tower" width="300" height="112" aria-hidden="true"></canvas>
       <div class="room-head">
-        <canvas class="bld" data-building="tower" width="64" height="80" aria-hidden="true"></canvas>
-        <div>
+        <div class="room-sign">
           <p class="eyebrow" data-i18n="tower.eyebrow">BUILDING 03</p>
           <h2 id="tower-title" class="h2" data-i18n="tower.title">Skill Tower</h2>
           <p class="lead" data-i18n="tower.lead"></p>
@@ -97,9 +108,9 @@
 
     <!-- 04 LAB / PROJECT ROOMS -->
     <section id="lab" class="room theme-green" aria-labelledby="lab-title">
+      <canvas class="vista" data-building="lab" width="300" height="112" aria-hidden="true"></canvas>
       <div class="room-head">
-        <canvas class="bld" data-building="lab" width="64" height="80" aria-hidden="true"></canvas>
-        <div>
+        <div class="room-sign">
           <p class="eyebrow" data-i18n="lab.eyebrow">BUILDING 04</p>
           <h2 id="lab-title" class="h2" data-i18n="lab.title">Project Laboratory</h2>
           <p class="lead" data-i18n="lab.lead"></p>
@@ -110,9 +121,9 @@
 
     <!-- 05 HALL / ACHIEVEMENTS -->
     <section id="hall" class="room theme-gold" aria-labelledby="hall-title">
+      <canvas class="vista" data-building="hall" width="300" height="112" aria-hidden="true"></canvas>
       <div class="room-head">
-        <canvas class="bld" data-building="hall" width="64" height="80" aria-hidden="true"></canvas>
-        <div>
+        <div class="room-sign">
           <p class="eyebrow" data-i18n="hall.eyebrow">BUILDING 05</p>
           <h2 id="hall-title" class="h2" data-i18n="hall.title">Hall of Fame</h2>
           <p class="lead" data-i18n="hall.lead"></p>
@@ -123,9 +134,9 @@
 
     <!-- 06 LIBRARY / JOURNEY -->
     <section id="library" class="room theme-purple" aria-labelledby="library-title">
+      <canvas class="vista" data-building="library" width="300" height="112" aria-hidden="true"></canvas>
       <div class="room-head">
-        <canvas class="bld" data-building="library" width="64" height="80" aria-hidden="true"></canvas>
-        <div>
+        <div class="room-sign">
           <p class="eyebrow" data-i18n="library.eyebrow">BUILDING 06</p>
           <h2 id="library-title" class="h2" data-i18n="library.title">Learning Library</h2>
           <p class="lead" data-i18n="library.lead"></p>
@@ -136,9 +147,9 @@
 
     <!-- 07 POST / CONTACT TERMINAL -->
     <section id="post" class="room theme-red" aria-labelledby="post-title">
+      <canvas class="vista" data-building="post" width="300" height="112" aria-hidden="true"></canvas>
       <div class="room-head">
-        <canvas class="bld" data-building="post" width="64" height="80" aria-hidden="true"></canvas>
-        <div>
+        <div class="room-sign">
           <p class="eyebrow" data-i18n="post.eyebrow">BUILDING 07</p>
           <h2 id="post-title" class="h2" data-i18n="post.title">Contact Terminal</h2>
           <p class="lead" data-i18n="post.lead"></p>
@@ -169,6 +180,7 @@
     </div>
   </dialog>
 
+  <canvas id="ambient" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
