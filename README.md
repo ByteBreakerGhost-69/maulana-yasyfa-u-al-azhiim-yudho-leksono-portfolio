@@ -6,6 +6,12 @@ Controls: tap a building, swipe, the ◀ ▶ buttons or ← → keys to walk; En
 
 Languages: Indonesian, English, Mandarin (switch in the top bar). Sound is **off by default**.
 
+## The 3D island
+
+The town is a voxel island in 3D. The seven places stand in a ring, and the camera orbits from one to the next like a diorama while Maulana walks the ring road with Byte. Pixel art is kept by rendering the scene at low resolution and scaling it up by whole pixels, using the palettes from the 2D town, dithering the shading, the fog and the day/night change with a 4x4 Bayer matrix, and drawing 1-pixel outlines from the depth buffer. The renderer is a small WebGL2 engine with no libraries and no external requests. Hovering a building outlines it; the mouse tilts the camera slightly.
+
+Browsers without WebGL2 get the original painted 2D town automatically. Add `?2d` to the address to force it.
+
 ## Two worlds
 
 - **Morning** and **Night** are two separately painted worlds with their own palettes. Switching plays a sunset (or sunrise): the town dissolves through an ordered pixel dither, the sun sets as the moon rises, and windows light up one by one. Night adds lamp light pools, a lighthouse beam, neon, fireflies, a moon path on the sea and shooting stars.
@@ -58,7 +64,11 @@ Each skill has a `level`: `used`, `learning` or `exploring`. These were set from
 index.html             page shell: HUD, stage, dock, room and detail dialogs
 css/style.css          all styling, with morning and night UI palettes
 js/app.js              content, language, routing, rooms, dialogs, events, loop
-js/world/world.js      camera, walking, day/night dissolve, animated details
+js/world3d/world3d.js  3D town: camera orbit, walking, sky, sea, outline pass, picking
+js/world3d/town.js     the island and the seven buildings, modelled voxel by voxel
+js/world3d/voxel.js    voxel grids, day/night materials, mesher with ambient occlusion
+js/world3d/gl.js       matrices and shader helpers
+js/world/world.js      2D fallback: camera, walking, day/night dissolve, animated details
 js/world/layers.js     far sea, hillside and promenade layers (painted once per world)
 js/world/buildings.js  the seven places along the street
 js/world/actors.js     walker, Byte, cat, clouds, stars, birds, fireflies, smoke

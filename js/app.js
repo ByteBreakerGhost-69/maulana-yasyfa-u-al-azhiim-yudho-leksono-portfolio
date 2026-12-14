@@ -3,6 +3,7 @@ import { audio } from './audio.js';
 import { mountTerminal } from './terminal.js';
 import { initEasterEgg, fireworks } from './easter.js';
 import { createWorld } from './world/world.js';
+import { createWorld3D, supports3D } from './world3d/world3d.js';
 import { STOPS } from './world/buildings.js';
 import { paintInterior } from './world/interior.js';
 import { drawWalker } from './world/actors.js';
@@ -65,7 +66,7 @@ async function boot() {
   fill(45);
   $('#loader-txt').textContent = t('loader.painting');
   await new Promise((r) => setTimeout(r, 40));
-  world = createWorld($('#world'), { night: state.time === 'night', reduced });
+  world = makeWorld({ night: state.time === 'night', reduced });
   fill(85);
   audio.setNight(state.time === 'night');
   renderStatic();
@@ -84,6 +85,19 @@ async function boot() {
     setTimeout(() => ld.remove(), reduced ? 0 : 900);
     if (!state.room) setTimeout(() => botSay('bot.hello', 6000), reduced ? 100 : 900);
   }, reduced ? 0 : 350);
+}
+
+/* the 3D island when the browser has WebGL2; the painted 2D town otherwise (or with ?2d) */
+function makeWorld(opts) {
+  const cv = $('#world');
+  if (supports3D() && !/[?&]2d\b/.test(location.search)) {
+    try { const w = createWorld3D(cv, opts); document.documentElement.dataset.world = '3d'; return w; }
+    catch (err) { console.warn('3D town unavailable, using the 2D town.', err); }
+  }
+  const fresh = cv.cloneNode(false);
+  cv.replaceWith(fresh);
+  document.documentElement.dataset.world = '2d';
+  return createWorld(fresh, opts);
 }
 
 function pickLang() {
@@ -711,7 +725,7 @@ function startLoop() {
     if (document.hidden) return;
     const covered = roomDlg().open && !world.busy && innerWidth < 760;
     if (covered) return;
-    if (now - last < (world.busy ? 30 : 40)) return;
+    if (now - last < (world.is3D ? (world.busy ? 15 : 31) : (world.busy ? 30 : 40))) return;
     last = now;
     world.frame(now);
     placeBubble();
